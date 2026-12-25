@@ -14,6 +14,6 @@ h1{font-size:108px;font-weight:600;letter-spacing:-.04em;line-height:.96}p{font-
 .r{display:flex;align-items:center;gap:20px;height:28px;margin-bottom:28px;position:relative}.r em{font-style:normal;font-size:24px;font-weight:500;color:${gr};width:52px;flex:none}.r i{height:14px;border-radius:7px;background:${line}}
 .r u{position:absolute;width:32%;height:34px;border:5px solid oklch(58% .15 35);border-radius:50%;top:-3px;transform:rotate(-3deg)}
 .wave{position:absolute;right:56px;top:84px;width:464px;height:190px;padding:36px 40px;background:${gr};border-radius:36px;display:flex;align-items:center;justify-content:space-between;z-index:2;box-shadow:0 24px 50px -24px oklch(25% .03 170/.5)}.wave b{width:11px;border-radius:6px;background:#fff}
-.pen{position:absolute;right:62px;top:230px;width:62px;transform:rotate(32deg);z-index:2}</style><div class=c></div>${art[k]}<div class=l><h1>${n}</h1><p>Course review</p></div>`;
+.pen{position:absolute;right:128px;top:250px;width:62px;transform:rotate(32deg);z-index:2}</style><div class=c></div>${art[k]}<div class=l><h1>${n}</h1><p>Course review</p></div>`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:628}});
 for(const [f,n,k] of [['ta','Transcribe Anywhere','transcription'],['pa','Proofread Anywhere','proofreading']]){await p.setContent(h(n,k));await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`shots/fi2_${f}.png`})}await b.close()})()
