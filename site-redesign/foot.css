@@ -1,0 +1,23 @@
+/* lower footer */
+#colophon .tsm-ft{background:oklch(25% .028 170);color:oklch(90% .012 150);font-size:16px;line-height:1.5}
+#colophon .tsm-ft__in{max-width:1234px;margin-inline:auto;padding:56px 24px 28px}
+#colophon .tsm-ft__top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:40px 48px;align-items:start}
+#colophon .tsm-ft a{color:inherit!important;text-decoration:none}
+#colophon .tsm-ft a:hover{color:#fff!important;text-decoration:underline;text-underline-offset:.2em}
+#colophon .tsm-ft a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+#colophon .tsm-ft__logo{display:inline-flex;align-items:center;gap:14px;text-decoration:none!important}
+#colophon .tsm-ft__logo img{box-sizing:border-box;width:60px;height:60px;padding:7px;object-fit:contain;background:#fff;border-radius:50%}
+#colophon .tsm-ft__logo span{display:grid;gap:2px}
+#colophon .tsm-ft__logo b{font-size:20px;font-weight:700;line-height:1.2;color:#fff}
+#colophon .tsm-ft__logo i{font-style:normal;font-size:15px}
+#colophon .tsm-ft__so{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#colophon .tsm-ft__so a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:oklch(33% .03 168);color:#fff!important;transition:background-color .15s}
+#colophon .tsm-ft__so a:hover{background:oklch(41% .075 166)}
+#colophon .tsm-ft__so svg{width:19px;height:19px;fill:currentColor}
+#colophon .tsm-ft strong{display:block;margin-bottom:12px;font-size:17px;font-weight:700;color:#fff}
+#colophon .tsm-ft ul{list-style:none;margin:0;padding:0}
+#colophon .tsm-ft li{margin:0;padding:0}
+#colophon .tsm-ft li a{display:inline-block;padding:5px 0}
+#colophon .tsm-ft__end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:40px;padding-top:20px;border-top:1px solid oklch(38% .025 168);font-size:15px}
+@media(max-width:767px){#colophon .tsm-ft__in{padding:40px 24px 88px}#colophon .tsm-ft__top{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}#colophon .tsm-ft__me{grid-column:1/-1}#colophon .tsm-ft li a{padding:8px 0}}
+#kt-scroll-up,#kt-scroll-up-reader{background:#fff!important;border-radius:50%!important}
