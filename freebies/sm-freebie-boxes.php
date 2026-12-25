@@ -93,6 +93,11 @@ function sm_add_freebies( $html, $post_id ) {
 			'<strong>50 services you can sell as a virtual assistant</strong>$1Pick the services that fit what you already know$2Work out your starting rate with the worksheet$3Get it free by email$4',
 			$html
 		);
+		$html = preg_replace(
+			'~<img\b[^>]*the-savvy-system-virtual-assistant-checklist[^>]*>(\s*</figure>\s*<p\b[^>]*><strong><em>)Downloaded by over 20,000 Virtual Assistants Globally~',
+			'<img decoding="async" loading="lazy" width="548" height="423" src="https://thesagemillennial.com/wp-content/uploads/2026/12/va-services-list-cover.jpg" alt="First page of the free list of 50 virtual assistant services">$1A free 4-page PDF, by email',
+			$html
+		);
 		// The "free VA checklist" button signs people up to another company's list. Send them to ours.
 		$html = preg_replace_callback(
 			'~<a\b[^>]*/go/the-savvy-system-va-checklist/[^>]*>((?:(?!</a>).)*?)GRAB FREE VA Checklist!~s',
