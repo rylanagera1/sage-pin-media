@@ -88,7 +88,15 @@ function sm_add_freebies( $html, $post_id ) {
 		);
 		$html = preg_replace( '~<a\b[^>]*href="[^"]*/free-ebook/"[^>]*>(?=' . preg_quote( esc_html( $f['btn'] ), '~' ) . ')~', '<a class="wp-block-button__link wp-element-button" href="#freebie">', $html );
 		// The "free VA checklist" button signs people up to another company's list. Send them to ours.
-		$html = preg_replace( '~<a\b([^>]*?)class="([^"]*?)\s*thirstylink"[^>]*/go/the-savvy-system-va-checklist/[^>]*>(.*?)GRAB FREE VA Checklist!~s', '<a class="$2" href="#freebie">$3Get the free VA services list', $html );
+		$html = preg_replace_callback(
+			'~<a\b[^>]*/go/the-savvy-system-va-checklist/[^>]*>((?:(?!</a>).)*?)GRAB FREE VA Checklist!~s',
+			function ( $m ) {
+				$tag   = substr( $m[0], 0, strpos( $m[0], '>' ) );
+				$class = preg_match( '~class="([^"]*)"~', $tag, $c ) ? trim( str_replace( 'thirstylink', '', $c[1] ) ) : '';
+				return '<a class="' . $class . '" href="#freebie">' . $m[1] . 'Get the free VA services list';
+			},
+			$html
+		);
 
 		// Second box, before the FAQ.
 		if ( preg_match_all( '~<h2\b[^>]*>(?:(?!</h2>).)*?(?:FAQ|Frequently Asked)~is', $html, $m, PREG_OFFSET_CAPTURE ) ) {
@@ -114,6 +122,6 @@ if ( function_exists( 'add_filter' ) ) {
 		return sm_add_freebies( $html, get_the_ID() );
 	}, 99 );
 	add_action( 'wp_head', function () {
-		echo '<style>.sm-freebie{scroll-margin-top:100px}body .entry-content .sm-freebie h3{margin-top:0}body .entry-content .sm-freebie .sm-form{flex-wrap:wrap;margin:0}.sm-freebie .sm-form input[type=email]{flex:1 1 240px;width:auto}body .entry-content .sm-freebie .sm-freebie-note{font-size:14px;margin:12px 0 0}</style>';
+		echo '<style>.sm-freebie{scroll-margin-top:100px}body .entry-content .sm-freebie{max-width:1140px;margin-left:auto;margin-right:auto}body .entry-content .sm-freebie h3{margin-top:0}body .entry-content .sm-freebie .sm-form{flex-wrap:wrap;margin:0}.sm-freebie .sm-form input[type=email]{flex:1 1 240px;width:auto}body .entry-content .sm-freebie .sm-freebie-note{font-size:14px;margin:12px 0 0}</style>';
 	} );
 }
