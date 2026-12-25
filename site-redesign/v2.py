@@ -62,6 +62,8 @@ b=b.replace('@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:s
 b=b.replace('<link rel="preload" href="${fj.b}" as="font" type="font/woff2" crossorigin>\\n','')
 b=b.replace("font-weight:800;line-height:.98;letter-spacing:-.02em","font-weight:600;line-height:1.05;letter-spacing:-.03em").replace("clamp(2rem,4vw,3.5rem)","clamp(1.75rem,3vw,2.625rem)").replace("font-weight:700;line-height:1.08;letter-spacing:-.01em","font-weight:600;line-height:1.2;letter-spacing:-.015em").replace("border-top:3px solid var(--color-ink)","border-top:1px solid var(--color-ink)").replace("background:#fcfbff","background:#fff").replace("post:hover{background:var(--color-sun)}","post:hover{background:var(--color-paper-2)}")
 b=b.replace("`;\nconst F=","#tsm .tsm-q4 h3{font-size:1.25rem}\n#tsm .tsm-rows h3{font-size:1.3125rem;font-weight:500}\n`;\nconst F=",1)
+HERO=open('hero.css').read()  # v4: smaller photo beside the bubble, soft circle behind it (Rylan, 25 Dec)
+b=b.replace("`;\nconst F=",HERO+"\n`;\nconst F=",1);assert HERO in b
 open('wp/build.js','w').write(b)
 r=open('rvw/review.v1.src.css').read()
 def S(a,b,c=None):
