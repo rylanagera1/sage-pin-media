@@ -4,7 +4,7 @@ body.single-post.content-width-narrow:not(:has(#tsm-review-tag)) .content-contai
 body.single-post.content-width-narrow .entry-content{font-size:19px}
 body.single-post .entry-content .sm-promo:not(#x){max-width:none!important;width:auto!important;margin-inline:0!important}
 body.single-post .entry-content>.kb-row-layout-wrap>.kt-row-column-wrap.kt-has-1-columns:has(>.wp-block-kadence-column>.kt-inside-inner-col>h2){max-width:none!important;padding-inline:0!important}
-body.single-post .entry-content>.kb-row-layout-wrap>.kt-row-column-wrap.kt-has-1-columns>.wp-block-kadence-column>.kt-inside-inner-col:has(>h2){padding-inline:0!important;transition:none!important}
+body.single-post .entry-content>.kb-row-layout-wrap>.kt-row-column-wrap.kt-has-1-columns>.wp-block-kadence-column>.kt-inside-inner-col:has(>h2),body.single-post .entry-content>.wp-block-kadence-column>.kt-inside-inner-col:has(>h2){padding-inline:0!important;transition:none!important}
 }
 body.single-post .kb-table-of-content-nav .kb-table-of-content-wrap{max-width:none!important;padding:8px 32px!important;border:0!important;border-radius:20px!important;background:oklch(97% .006 135)!important}
 .single-post .kb-table-of-contents-title-wrap{position:relative;display:flex!important;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:0!important;margin:0!important;cursor:pointer}
