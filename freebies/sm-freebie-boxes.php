@@ -87,6 +87,12 @@ function sm_add_freebies( $html, $post_id ) {
 			$html
 		);
 		$html = preg_replace( '~<a\b[^>]*href="[^"]*/free-ebook/"[^>]*>(?=' . preg_quote( esc_html( $f['btn'] ), '~' ) . ')~', '<a class="wp-block-button__link wp-element-button" href="#freebie">', $html );
+		// The card around that button described the other company's checklist, so describe our list instead.
+		$html = preg_replace(
+			'~<strong>Abbey[^<]{1,8}s Virtual Assistant Checklist[^<]*</strong>(</p>\s*<ul\b[^>]*>\s*<li\b[^>]*>)[^<]*(</li>\s*<li\b[^>]*>)[^<]*(</li>\s*<li\b[^>]*>)[^<]*(</li>)~',
+			'<strong>50 services you can sell as a virtual assistant</strong>$1Pick the services that fit what you already know$2Work out your starting rate with the worksheet$3Get it free by email$4',
+			$html
+		);
 		// The "free VA checklist" button signs people up to another company's list. Send them to ours.
 		$html = preg_replace_callback(
 			'~<a\b[^>]*/go/the-savvy-system-va-checklist/[^>]*>((?:(?!</a>).)*?)GRAB FREE VA Checklist!~s',
