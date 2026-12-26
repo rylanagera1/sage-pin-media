@@ -25,8 +25,10 @@ add_filter( 'the_content', function ( $content ) {
 			$line .= ' You can also try the work itself with the <a href="' . $u . 'free-proofreading-test/">proofreading test</a> or the <a href="' . $u . 'transcription-speed-test/">transcription practice test</a>.';
 		}
 		$line .= ' No sign-up.</p>';
-		if ( preg_match_all( '/<h2[\s>]/', $content, $m, PREG_OFFSET_CAPTURE ) && isset( $m[0][2] ) ) {
-			return substr( $content, 0, $m[0][2][1] ) . $line . substr( $content, $m[0][2][1] );
+		foreach ( array( '/<h2[\s>]/', '/<h[23][\s>]/' ) as $re ) {
+			if ( preg_match_all( $re, $content, $m, PREG_OFFSET_CAPTURE ) && isset( $m[0][2] ) ) {
+				return substr( $content, 0, $m[0][2][1] ) . $line . substr( $content, $m[0][2][1] );
+			}
 		}
 		return $content . $line;
 	}
