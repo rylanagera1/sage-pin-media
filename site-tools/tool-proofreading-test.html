@@ -147,7 +147,7 @@ function keep(clear){try{if(clear)sessionStorage.removeItem('sm-proof');else ses
 function mm(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function tick(){used=Math.round((Date.now()-start)/1000);$('clock').textContent=mm(used)+(used>=900?' (the 15 minutes are up, but you can finish)':' of 15:00')}
 $('start').addEventListener('click',function(){$('intro').hidden=true;$('test').hidden=false;T.forEach(fit);start=Date.now();tick();timer=setInterval(tick,1000);T[0].focus({preventScroll:true});$('test').scrollIntoView()});
-try{var old=JSON.parse(sessionStorage.getItem('sm-proof'));if(old&&old.v.length===T.length&&Date.now()-old.t<7200000){T.forEach(function(a,i){a.value=old.v[i];a.classList.toggle('sm-edited',norm(a.value)!==norm(S[i]))});start=old.t;$('intro').hidden=true;$('test').hidden=false;T.forEach(fit);tick();timer=setInterval(tick,1000)}}catch(e){}
+try{var old=JSON.parse(sessionStorage.getItem('sm-proof'));if(old&&old.v.length===T.length&&7200000>Date.now()-old.t){T.forEach(function(a,i){a.value=old.v[i];a.classList.toggle('sm-edited',norm(a.value)!==norm(S[i]))});start=old.t;$('intro').hidden=true;$('test').hidden=false;T.forEach(fit);tick();timer=setInterval(tick,1000)}}catch(e){}
 window.addEventListener('resize',function(){if(!$('test').hidden)T.forEach(fit)});
 $('done').addEventListener('click',function(){
 clearInterval(timer);tick();
@@ -160,8 +160,8 @@ var b=B.filter(function(x){return got>=x[0]})[0];
 $('verdict').textContent=b[1];$('next').textContent='Try next: '+b[2];
 $('time').textContent='Time: '+mm(used)+'.'+(extra.length?' You also changed sentence '+extra.join(' and ')+', which had no mistake. Leaving good text alone is part of the job.':'');
 var ty=$('types'),low=-1,lo=1;ty.textContent='';
-TYPES.forEach(function(n,i){var w=el('div','sm-type'),x=el('span',null,n);w.appendChild(x);w.appendChild(el('strong',null,hit[i]+' of '+tot[i]));ty.appendChild(w);if(hit[i]/tot[i]<lo){lo=hit[i]/tot[i];low=i}});
-$('fix').textContent=low<0?'You caught every type of mistake.':'Work on this first: '+TYPES[low].toLowerCase()+'. '+FIX[low];
+TYPES.forEach(function(n,i){var w=el('div','sm-type'),x=el('span',null,n);w.appendChild(x);w.appendChild(el('strong',null,hit[i]+' of '+tot[i]));ty.appendChild(w);if(lo>hit[i]/tot[i]){lo=hit[i]/tot[i];low=i}});
+$('fix').textContent=low===-1?'You caught every type of mistake.':'Work on this first: '+TYPES[low].toLowerCase()+'. '+FIX[low];
 keep(true);$('test').hidden=true;$('result').hidden=false;$('h').focus({preventScroll:true});$('result').scrollIntoView()});
 $('again').addEventListener('click',function(){T.forEach(function(a,i){a.value=S[i];a.classList.remove('sm-edited')});keep(true);$('result').hidden=true;$('intro').hidden=false;$('intro').scrollIntoView()});
 })();
