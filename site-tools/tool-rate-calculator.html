@@ -25,7 +25,7 @@
     </div>
   </header>
 </div>
-<section class="tsm-sun" aria-labelledby="t-h"><div class="tsm-wrap tsm-open"><h1 id="t-h">Freelance hourly rate calculator</h1><p class="tsm-lead">Put in the income you want and the hours you have. See the hourly rate you need, plus the price per 1,000 words and per audio minute. No sign-up.</p></div></section>
+<section class="tsm-sun" aria-labelledby="t-h"><div class="tsm-wrap tsm-open"><h1 id="t-h">Freelance hourly rate calculator</h1><p class="tsm-lead">Put in the income you want and the hours you have. See the hourly rate you need, plus prices per 1,000 words, per audio minute and for a monthly package. No sign-up.</p></div></section>
 <section class="tsm-tool"><div class="tsm-wrap"><div id="sm-tool">
 <style>
 #sm-tool{color-scheme:light;box-sizing:border-box;max-width:1040px;margin:0 auto;padding:32px 20px 48px;background:#FBF8F2;color:#22302A;font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
@@ -85,7 +85,7 @@
 <h3>Your month</h3>
 <div class="sm-field"><label for="sm-income">Income you want per month</label>
 <div class="sm-box"><span>$</span><input id="sm-income" type="text" inputmode="decimal" autocomplete="off"></div>
-<p class="sm-hint">After your costs, before tax.</p></div>
+<p class="sm-hint">After your costs, before tax. Any currency works, the $ is only a label.</p></div>
 <div class="sm-field"><label for="sm-costs">Work costs per month</label>
 <div class="sm-box"><span>$</span><input id="sm-costs" type="text" inputmode="decimal" autocomplete="off"></div>
 <p class="sm-hint">Software, internet, fees, equipment. Use 0 if you have none.</p></div>
@@ -108,6 +108,9 @@
 <div class="sm-card">
 <h3>Your speed</h3>
 <p class="sm-hint">For pricing by the piece. Time yourself on a real job and use that.</p>
+<div class="sm-field"><label for="sm-write">Words you write in an hour</label>
+<div class="sm-box"><input id="sm-write" type="text" inputmode="decimal" autocomplete="off"><span>words</span></div>
+<p class="sm-hint">Finished words. Include research and editing.</p></div>
 <div class="sm-field"><label for="sm-words">Words you proofread in an hour</label>
 <div class="sm-box"><input id="sm-words" type="text" inputmode="decimal" autocomplete="off"><span>words</span></div>
 <p class="sm-hint" data-sm="pages"></p></div>
@@ -126,6 +129,8 @@
 <dl>
 <div><dt>Paid hours per month</dt><dd data-sm="paid"></dd></div>
 <div><dt>To invoice per month</dt><dd data-sm="bill"></dd></div>
+<div><dt>A 10-hour monthly package</dt><dd data-sm="pack"></dd></div>
+<div><dt>Writing, per 1,000 words</dt><dd data-sm="perwrite"></dd></div>
 <div><dt>Proofreading, per 1,000 words</dt><dd data-sm="per1000"></dd></div>
 <div><dt>Transcription, per audio minute</dt><dd data-sm="permin"></dd></div>
 <div><dt>Set aside for tax per month</dt><dd data-sm="taxamt"></dd></div>
@@ -148,6 +153,7 @@
 <ul class="sm-links">
 <li><a href="https://thesagemillennial.com/best-side-hustles/">Compare side hustles by cost and time</a></li>
 <li><a href="https://thesagemillennial.com/course-reviews/">Read my course reviews</a></li>
+<li><a href="https://thesagemillennial.com/freelance-writing/">See how freelance writing starts</a></li>
 <li><a href="https://thesagemillennial.com/virtual-assistant/">See how virtual assistant work starts</a></li>
 </ul>
 </div>
@@ -166,6 +172,7 @@ tax:[25,0,90],
 weeks:[4,0,51],
 hours:[20,1,100],
 share:[60,5,100],
+write:[400,20,20000],
 words:[2000,50,100000],
 ratio:[4,0.5,60]
 };
@@ -211,7 +218,7 @@ steps([
 "Add the income you want to your costs, then multiply by 12. That is what you need to invoice in a year.",
 "Take your weeks off from 52. Multiply by your hours a week, then by the share that is paid. That is your paid hours in a year.",
 "Divide the first number by the second. That is your hourly rate.",
-"Per 1,000 words: divide 1,000 by the words you proofread in an hour, then multiply by the rate.",
+"Per 1,000 words: divide 1,000 by the words you write or proofread in an hour, then multiply by the rate.",
 "Per audio minute: multiply the minutes each audio minute takes you by the rate, then divide by 60."
 ]);
 }
@@ -221,7 +228,7 @@ ids.forEach(function(id){v[id]=check(id);});
 ["income","costs","tax","weeks","hours","share"].forEach(function(id){if(v[id]===null)ok=false;});
 put("pages",v.words===null?"":"That is "+num(v.words/250)+(v.words===250?" page":" pages")+" an hour, at 250 words a page.");
 if(!ok){
-["paid","bill","per1000","permin","taxamt","left"].forEach(function(n){put(n,"Waiting");});
+["paid","bill","pack","perwrite","per1000","permin","taxamt","left"].forEach(function(n){put(n,"Waiting");});
 put("rate","Not yet");
 put("peek","Not yet");
 put("msg","Fix the box marked in red and your rate will show here.");
@@ -235,6 +242,7 @@ var weeks=52-v.weeks;
 var paid=weeks*v.hours*v.share/100;
 var rate=need/paid;
 var words=v.words===null?null:rate*1000/v.words;
+var write=v.write===null?null:rate*1000/v.write;
 var audio=v.ratio===null?null:rate*v.ratio/60;
 var tax=v.income*v.tax/100;
 put("rate",rateMoney(rate));
@@ -242,6 +250,8 @@ put("peek",rateMoney(rate));
 put("msg","for each paid hour");
 put("paid",hoursText(paid/12));
 put("bill",money(v.income+v.costs));
+put("pack",rateMoney(rate*10));
+put("perwrite",write===null?"Check your speed":rateMoney(write));
 put("per1000",words===null?"Check your speed":rateMoney(words));
 put("permin",audio===null?"Check your speed":rateMoney(audio));
 put("taxamt",money(tax));
@@ -252,7 +262,9 @@ var list=[
 "Your paid hours in a year: 52 weeks − "+num(v.weeks)+" off = "+unit(weeks,"week")+". "+num(weeks)+" × "+unit(v.hours,"hour")+" × "+num(v.share)+"% paid = "+unit(paid,"hour")+".",
 "Your hourly rate: "+money(need)+" ÷ "+unit(paid,"hour")+" = "+rateMoney(rate)+"."
 ];
-if(words!==null)list.push("Per 1,000 words: 1,000 ÷ "+num(v.words)+" words an hour × "+rateMoney(rate)+" = "+rateMoney(words)+".");
+list.push("A 10-hour monthly package: 10 × "+rateMoney(rate)+" = "+rateMoney(rate*10)+".");
+if(write!==null)list.push("Writing, per 1,000 words: 1,000 ÷ "+num(v.write)+" words an hour × "+rateMoney(rate)+" = "+rateMoney(write)+".");
+if(words!==null)list.push("Proofreading, per 1,000 words: 1,000 ÷ "+num(v.words)+" words an hour × "+rateMoney(rate)+" = "+rateMoney(words)+".");
 if(audio!==null)list.push("Per audio minute: "+unit(v.ratio,"minute")+" of work × "+rateMoney(rate)+" ÷ 60 = "+rateMoney(audio)+".");
 steps(list);
 say("Hourly rate needed: "+rateMoney(rate)+". Paid hours per month: "+hoursText(paid/12)+".");
@@ -299,5 +311,5 @@ reset();
 </div>
 <script>{const m=[...document.querySelectorAll('.tsm-bar details')],s=k=>m.forEach(d=>{if(!k||!d.contains(k))d.open=false});document.addEventListener('click',e=>s(e.target));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.activeElement.closest('.tsm-bar details[open]');s();if(o)o.querySelector('summary').focus()}})}</script><script data-no-optimize="1" data-no-defer="1">(function(){var r=document.getElementById('sm-tool');if(!r)return;var n='rate-calculator',sent=0;function go(){if(sent)return;sent=1;if(window.gtag)gtag('event','tool_finish',{tool:n})}
 var d=r.querySelector('[data-sm="result"],[data-sm="done"]:not(button),#sm-result');
-if(d)new MutationObserver(function(){if(!d.hidden)go()}).observe(d,{attributes:true,attributeFilter:['hidden']});else r.addEventListener('change',go)})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance hourly rate calculator", "description": "Put in the income you want and the hours you have. See the hourly rate you need, plus the price per 1,000 words and per audio minute. No sign-up.", "url": "https://thesagemillennial.com/freelance-rate-calculator/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Rylan Agera", "url": "https://thesagemillennial.com/about-me/"}}</script>
+if(d)new MutationObserver(function(){if(!d.hidden)go()}).observe(d,{attributes:true,attributeFilter:['hidden']});else r.addEventListener('change',go)})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance hourly rate calculator", "description": "Put in the income you want and the hours you have. See the hourly rate you need, plus prices per 1,000 words, per audio minute and for a monthly package. No sign-up.", "url": "https://thesagemillennial.com/freelance-rate-calculator/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Rylan Agera", "url": "https://thesagemillennial.com/about-me/"}}</script>
 <!-- /wp:html -->

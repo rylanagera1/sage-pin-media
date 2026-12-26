@@ -25,7 +25,7 @@
     </div>
   </header>
 </div>
-<section class="tsm-sun" aria-labelledby="t-h"><div class="tsm-wrap tsm-open"><h1 id="t-h">Free transcription practice test</h1><p class="tsm-lead">A speed test with audio. Listen to a short interview, type what you hear, and see your speed, your accuracy and the words you missed. No sign-up.</p></div></section>
+<section class="tsm-sun" aria-labelledby="t-h"><div class="tsm-wrap tsm-open"><h1 id="t-h">Free transcription practice test</h1><p class="tsm-lead">A speed test with audio. Listen to one of three short interviews, type what you hear, and see your speed, your accuracy and the words you missed. No sign-up.</p></div></section>
 <section class="tsm-tool"><div class="tsm-wrap"><div id="sm-tool">
 <style>
 #sm-tool,#sm-tool *{box-sizing:border-box}
@@ -88,7 +88,7 @@
 <section class="sm-card" id="sm-intro" hidden>
 <h3>Before you start</h3>
 <ul>
-<li>It is a chat between two people. One hosts, one is a guest.</li>
+<li>Each recording is a chat of about a minute between a host and a guest. There are three, so you can practice more than once.</li>
 <li>Type every word you hear. Capital letters and punctuation do not affect your score.</li>
 <li>You do not need to write who is speaking.</li>
 <li>Pause and go back as often as you like. The clock keeps running, because it does in real work too.</li>
@@ -105,7 +105,7 @@
 <section class="sm-card" id="sm-test" aria-labelledby="sm-test-h" hidden>
 <div class="sm-row sm-top"><h3 id="sm-test-h" tabindex="-1">Listen and type</h3><span class="sm-clock">Time <span id="sm-clock">0:00</span></span></div>
 <div id="sm-audio">
-<div class="sm-row"><button type="button" id="sm-play">Pause</button><button type="button" class="sm-soft" id="sm-back">Back 1 sentence</button></div>
+<div class="sm-row"><button type="button" id="sm-play">Pause</button><button type="button" class="sm-soft" id="sm-back">Back 1 sentence</button><button type="button" class="sm-link" id="sm-nosnd">No sound? Switch to copy typing</button></div>
 <div class="sm-row"><fieldset><legend>Speed</legend>
 <label class="sm-speed"><input type="radio" name="sm-rate" value="0.75"><span>0.75x</span></label>
 <label class="sm-speed"><input type="radio" name="sm-rate" value="1" checked><span>1x</span></label>
@@ -142,7 +142,7 @@
 <ul class="sm-words" id="sm-words"></ul>
 <details><summary>See the full script</summary><p class="sm-small" id="sm-key">Marked words are ones you missed or typed differently.</p><div class="sm-copytext" id="sm-script"></div></details>
 <details><summary>How we work out your score</summary><p class="sm-small" id="sm-how"></p></details>
-<div class="sm-row"><button type="button" class="sm-soft" id="sm-again">Try again</button><span class="sm-small">It is the same passage, so a second go will look better.</span></div>
+<div class="sm-row"><button type="button" id="sm-more"></button><button type="button" class="sm-soft" id="sm-again">Repeat this one</button></div>
 </section>
 <section class="sm-card" id="sm-nextsteps" aria-labelledby="sm-next-h" hidden>
 <h3 id="sm-next-h">Where to go next</h3>
@@ -157,7 +157,7 @@
 (function(){
 "use strict";
 /* H = host, G = guest. One entry per sentence. */
-var SCRIPT=[
+var PASSAGES=[[
 ["H","Thanks for making time today."],
 ["H","How did you end up running a repair shop for old radios?"],
 ["G","Well, it was my uncle's shop first."],
@@ -175,7 +175,44 @@ var SCRIPT=[
 ["G","Mostly, it's about listening."],
 ["G","You hear a faint hum, and you follow it until you find the problem."],
 ["H","That sounds a lot like my job."]
-];
+],[
+["H","Welcome back to the show."],
+["H","You left an office job to walk dogs for a living."],
+["G","I did, and my mother still asks me about it."],
+["H","What made you do it?"],
+["G","I was looking after a neighbor's dog while she was away."],
+["G","By the end of the week, it was the best part of my day."],
+["G","So I put a small card up in the local bakery."],
+["H","And people called?"],
+["G","One person called."],
+["G","She told her sister, and her sister told everyone."],
+["H","What is the hardest part?"],
+["G","The rain, without a doubt."],
+["G","You dry the dog first, then the floor, and then yourself."],
+["H","Do you ever miss the office?"],
+["G","I miss the coffee machine."],
+["G","I don't miss the meetings."],
+["H","I think a lot of people listening will understand that."]
+],[
+["H","Tell us how the night market began."],
+["G","It started with my cousin's parking lot and a few folding tables."],
+["H","Did you have a plan?"],
+["G","We had a list on the back of an envelope."],
+["G","Half of it was about where to find enough lights."],
+["H","How did the first evening go?"],
+["G","The power went out before we opened."],
+["G","Everyone cooked in the dark, and nobody wanted to go home."],
+["H","That sounds like a good sign."],
+["G","It was."],
+["G","People came back the next month and brought their friends."],
+["H","What would you tell someone who wants to start one?"],
+["G","Talk to your neighbors before you do anything else."],
+["G","They will hear the music whether they like it or not."],
+["G","If they feel welcome, they will help you pack up."],
+["H","Do you still use the folding tables?"],
+["G","Every single one, and they still wobble."]
+]];
+var SCRIPT=PASSAGES[0],part=0;
 var GUESS_WPM=150; /* only used if no sentence was heard to the end */
 function $(id){return document.getElementById("sm-"+id);}
 function text(id,s){$(id).textContent=s;}
@@ -196,7 +233,11 @@ function words(s){
 function stripLabels(s){return s.replace(/^[ \t]*(speaker|interviewer|interviewee|host|guest|man|woman|male|female|h|g|q|a|s)[ \t]*[0-9]*[ \t]*:/gim," ");}
 /* Script as display words. Each one maps to a single normalised word. */
 var target=[];
-SCRIPT.forEach(function(line,i){line[1].split(" ").forEach(function(w){target.push({raw:w,key:words(w)[0],line:i});});});
+function load(n){
+  part=n;SCRIPT=PASSAGES[n];target=[];
+  SCRIPT.forEach(function(line,i){line[1].split(" ").forEach(function(w){target.push({raw:w,key:words(w)[0],line:i});});});
+}
+load(0);
 /* Word level edit distance with traceback */
 function align(a,b){
   var n=a.length,m=b.length,d=[],i,j,ops=[];
@@ -299,7 +340,8 @@ function begin(m){
   var listen=m==="listen";
   ["intro","nosound","result","misses","nextsteps","trouble"].forEach(function(s){show(s,false);});
   show("test",true);show("audio",listen);show("copy",!listen);
-  text("test-h",listen?"Listen and type":"Copy typing mode");
+  text("test-h",(listen?"Listen and type: recording ":"Copy typing: passage ")+(part+1)+" of "+PASSAGES.length);
+  show("nosnd",listen);
   text("input-lab",listen?"Type what you hear":"Type the passage here");
   text("status",listen?"Starting the voice.":"The clock is running. You can skip the Host and Guest labels.");
   if(!listen){fillScript($("copytext"),{});}
@@ -348,6 +390,7 @@ function finish(){
   misses(res,typed);
   text("how","Speed is the number of words you typed divided by your total time"+(listen?", including pauses and replays. It will be lower than your plain typing speed":"")+". Accuracy starts with the "+n+" words in the script and takes one off for each missed, wrong or extra word. Contractions count as spoken, so \"it is\" for \"it's\" is marked."+(listen?" The audio ratio compares your time with the recording at normal speed, about "+Math.round(audio.min*60)+" seconds on your device."+(audio.full?"":" You did not play every sentence to the end, so part of that length is an estimate."):""));
   ["result","misses","nextsteps"].forEach(function(id){show(id,true);});
+  text("more",part+1<PASSAGES.length?(listen?"Try recording ":"Try passage ")+(part+2)+" of "+PASSAGES.length:"Back to the first one");
   show("test",false);
   $("result-h").focus({preventScroll:true});
   $("result").scrollIntoView({block:"start"});
@@ -360,7 +403,7 @@ function verdict(listen,acc,wpm,ratio,share){
     if(acc>=98){h="Very clean work";v="You caught almost every word. "+(listen?"That is a good sign for careful listening. The next step is harder audio.":"Your typing is accurate. The next step is a listening test, which is harder.");}
     else if(acc>=95){h="A solid start";v="Most of it is right, with a few slips. A second listen against your text is a good habit. Look at the words below and see if there is a pattern.";}
     else if(acc>=85){h="Getting there";v="You have the main shape of it. Slow down a little and "+(listen?"replay any sentence you are unsure about":"check each line as you go")+". Accuracy matters more than speed at this stage.";}
-    else{h="Plenty of room to practise";v=listen?"This is hard at first, and one try does not say much. Set the speed to 0.75x, take one sentence at a time, and try again.":"One try does not say much. Take one line at a time and try again.";}
+    else{h="Plenty of room to practice";v=listen?"This is hard at first, and one try does not say much. Set the speed to 0.75x, take one sentence at a time, and try again.":"One try does not say much. Take one line at a time and try again.";}
     if(listen){
       if(ratio<=4){p="Your pace was quick for a first pass. Keep it only if your accuracy holds up.";}
       else if(ratio<=8){p="Your pace was steady. Fewer replays and more typing practice should bring the time down.";}
@@ -395,12 +438,13 @@ function misses(res,typed){
 }
 /* Events */
 on("start","click",function(){begin("listen");});
-["start-copy","start-copy2","switch"].forEach(function(id){on(id,"click",function(){begin("copy");});});
+["start-copy","start-copy2","switch","nosnd"].forEach(function(id){on(id,"click",function(){begin("copy");});});
 on("play","click",toggle);
 on("back","click",back);
 on("finish","click",finish);
 on("quit","click",function(){home();(hasSpeech?$("start"):$("start-copy2")).focus();});
 on("again","click",function(){begin(mode);});
+on("more","click",function(){load((part+1)%PASSAGES.length);begin(mode);});
 /* Keep the cursor in the text box when controls are clicked with a mouse */
 ["play","back"].forEach(function(id){on(id,"mousedown",function(e){e.preventDefault();});});
 Array.prototype.forEach.call(document.querySelectorAll("#sm-tool input[name=sm-rate]"),function(r){
@@ -423,7 +467,7 @@ home();
 <h2>How this differs from real work</h2>
 <p>The voice comes from your own browser. It’s clear, it never mumbles and nobody talks over anybody. Real recordings have accents, background noise and people interrupting each other, so expect paid files to take you longer than this one.</p>
 <h2>How to get faster</h2>
-<p>Practice on the same kind of audio for a week before you judge yourself. Keep your hands on the keyboard when you pause and go back, and listen to a whole phrase before you type it. My guide to <a href="/how-to-become-a-transcriptionist/">becoming a transcriptionist</a> explains how to start and what you need.</p>
+<p>Practice on the same kind of audio for a week before you judge yourself. Keep your hands on the keyboard when you pause and go back, and listen to a whole phrase before you type it. There are three recordings here, so do one a day. My guide to <a href="/how-to-become-a-transcriptionist/">becoming a transcriptionist</a> explains how to start and what you need.</p>
 <p>Want to know what your speed is worth? Put your minutes per audio minute into the <a href="/freelance-rate-calculator/">freelance rate calculator</a>.</p><h2>More free tools</h2><ul><li><a href="/free-proofreading-test/">Proofreading test: 20 planted mistakes</a></li><li><a href="/online-job-quiz/">Which online job fits you? A two-minute quiz</a></li><li><a href="/freelance-rate-calculator/">Freelance hourly rate calculator</a></li></ul><p>By <a href="/about-me/">Rylan Agera</a>. Last updated December 26, 2026.</p></div></div></section>
 <footer class="tsm-foot tsm-dark">
   <div class="tsm-wrap">
@@ -437,5 +481,5 @@ home();
 </div>
 <script>{const m=[...document.querySelectorAll('.tsm-bar details')],s=k=>m.forEach(d=>{if(!k||!d.contains(k))d.open=false});document.addEventListener('click',e=>s(e.target));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.activeElement.closest('.tsm-bar details[open]');s();if(o)o.querySelector('summary').focus()}})}</script><script data-no-optimize="1" data-no-defer="1">(function(){var r=document.getElementById('sm-tool');if(!r)return;var n='transcription-test',sent=0;function go(){if(sent)return;sent=1;if(window.gtag)gtag('event','tool_finish',{tool:n})}
 var d=r.querySelector('[data-sm="result"],[data-sm="done"]:not(button),#sm-result');
-if(d)new MutationObserver(function(){if(!d.hidden)go()}).observe(d,{attributes:true,attributeFilter:['hidden']});else r.addEventListener('change',go)})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free transcription practice test", "description": "A speed test with audio. Listen to a short interview, type what you hear, and see your speed, your accuracy and the words you missed. No sign-up.", "url": "https://thesagemillennial.com/transcription-speed-test/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Rylan Agera", "url": "https://thesagemillennial.com/about-me/"}}</script>
+if(d)new MutationObserver(function(){if(!d.hidden)go()}).observe(d,{attributes:true,attributeFilter:['hidden']});else r.addEventListener('change',go)})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free transcription practice test", "description": "A speed test with audio. Listen to one of three short interviews, type what you hear, and see your speed, your accuracy and the words you missed. No sign-up.", "url": "https://thesagemillennial.com/transcription-speed-test/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Rylan Agera", "url": "https://thesagemillennial.com/about-me/"}}</script>
 <!-- /wp:html -->
