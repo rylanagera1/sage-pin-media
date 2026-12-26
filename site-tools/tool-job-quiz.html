@@ -111,7 +111,7 @@
 <p class="sm-note">This quiz is a starting point. An hour of real work will tell you more.</p>
 <div class="sm-foot"><button type="button" data-sm="again">Start again</button><button type="button" class="sm-plain" data-sm="edit">Change my answers</button></div>
 </div>
-<script>
+<script data-no-optimize="1" data-no-defer="1">
 (function(){
 "use strict";
 var root=document.getElementById("sm-tool");
@@ -281,7 +281,7 @@ showQuestion(false);
   </div>
 </footer>
 </div>
-<script>{const m=[...document.querySelectorAll('.tsm-bar details')],s=k=>m.forEach(d=>{if(!k||!d.contains(k))d.open=false});document.addEventListener('click',e=>s(e.target));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.activeElement.closest('.tsm-bar details[open]');s();if(o)o.querySelector('summary').focus()}})}</script><script>(function(){var r=document.getElementById('sm-tool');if(!r)return;var n='job-quiz',sent=0;function go(){if(sent)return;sent=1;if(window.gtag)gtag('event','tool_finish',{tool:n})}
+<script>{const m=[...document.querySelectorAll('.tsm-bar details')],s=k=>m.forEach(d=>{if(!k||!d.contains(k))d.open=false});document.addEventListener('click',e=>s(e.target));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.activeElement.closest('.tsm-bar details[open]');s();if(o)o.querySelector('summary').focus()}})}</script><script data-no-optimize="1" data-no-defer="1">(function(){var r=document.getElementById('sm-tool');if(!r)return;var n='job-quiz',sent=0;function go(){if(sent)return;sent=1;if(window.gtag)gtag('event','tool_finish',{tool:n})}
 var d=r.querySelector('[data-sm="result"],[data-sm="done"]:not(button),#sm-result');
 if(d)new MutationObserver(function(){if(!d.hidden)go()}).observe(d,{attributes:true,attributeFilter:['hidden']});else r.addEventListener('change',go)})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Which online job fits you?", "description": "Twelve short statements, about two minutes. See whether proofreading, transcription, freelance writing or virtual assistant work suits you best. No sign-up.", "url": "https://thesagemillennial.com/online-job-quiz/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Rylan Agera", "url": "https://thesagemillennial.com/about-me/"}}</script>
 <!-- /wp:html -->
