@@ -1,13 +1,10 @@
 /**
- * "Earn from home" links on money articles that don't link to any course page (Dec 2026).
+ * "Earn from home" links on every article that doesn't link to any course page (Dec 2026).
  * Sends readers, and Google, from older articles to the pages that earn.
  * To undo: switch this snippet off and clear the LiteSpeed cache.
  */
 add_filter( 'the_content', function ( $content ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || post_password_required() ) {
-		return $content;
-	}
-	if ( ! has_category( array( 'make-money', 'money-management', 'save-money', 'invest-money' ) ) ) {
 		return $content;
 	}
 	if ( preg_match( '#/(filthy-rich-writer-review|transcribe-anywhere-review|knowadays-proofreading-academy-review|proofread-anywhere-review|the-savvy-system-review|best-proofreading-courses-online|best-transcription-courses-online|best-virtual-assistant-courses|knowadays-vs-proofread-anywhere)/#', $content ) ) {
