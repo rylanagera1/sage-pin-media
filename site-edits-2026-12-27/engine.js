@@ -25,16 +25,27 @@ function stream(raw){ // visible characters without spaces, each with its place 
 }
 const strip=a=>a.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^\s*#+\s+/,'').replace(/^\s*[*-]\s+/,'').replace(/^\s*\d+\.\s+/,'').replace(/^_|_$/g,'').trim();
 function il(s){return s.replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;')
-  .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,u)=>{const own=u.includes('thesagemillennial.com');const go=u.includes('/go/');
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,u)=>{const own=u.includes('thesagemillennial.com')||u[0]==='#';const go=u.includes('/go/');
     return '<a href="'+u+'"'+(go?' target="_blank" rel="noreferrer noopener sponsored nofollow"':own?'':' target="_blank" rel="noreferrer noopener"')+'>'+t+'</a>';})
   .replace(/\*\*\*([^*]+)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(])\*([^*]+)\*(?=$|[\s).,])/g,'$1<em>$2</em>').replace(/(^|\s)_([^_]+)_(?=$|[\s.,])/g,'$1<em>$2</em>');}
 const slug=s=>s.replace(/\*/g,'').toLowerCase().replace(/['\u2019]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let CTX=null,anc='';
+function page(raw,md,html){const T=parse(raw),c=T.all.find(n=>/column$/.test(n.name));CTX={raw,html:html||{}};anc='';try{const b=join(blocks(md));const lead=raw.slice(c.is,c.ie).match(/^[^<]*(?:<style[\s\S]*?<\/style>)?\s*<div[\s\S]*?(?=<!-- wp:)/)[0];const tail=raw.slice(c.ie-40,c.ie).match(/(?:\s*<\/div>)+\s*$/)[0];const out=raw.slice(0,c.is)+lead+b+tail+raw.slice(c.ie);parse(out);return out;}finally{CTX=null;}}
 function blocks(md){const out=[];const L=md.trim().split('\n');let i=0;
   const isL=x=>/^\s*[*-] /.test(x),isO=x=>/^\s*\d+\. /.test(x),isH=x=>/^#{2,6} /.test(x),isT=x=>/^\|/.test(x);
   while(i<L.length){const x=L[i];
     if(!x.trim()){i++;continue;}
+    const mm=x.match(/^<a id="([^"]+)"><\/a>$/);if(mm){anc=mm[1];i++;continue;}
+    const kk=x.match(/^\{\{(\w+)(?::([\w\/-]+))?(?::(\d+))?\}\}$/);
+    if(kk){i++;if(!CTX)throw Error('no page for '+x);if(kk[1]==='REF')out.push({k:'x',h:'<!-- wp:block {"ref":'+kk[2]+'} /-->'});
+      else if(kk[1]==='KEEP'){const n=parse(CTX.raw).all.filter(n=>n.name===kk[2])[+(kk[3]||0)];if(!n)throw Error('nothing to keep: '+x);out.push({k:'x',h:CTX.raw.slice(n.start,n.end)});}
+      else if(kk[1]==='HTML')out.push({k:'x',h:'<!-- wp:html -->\n'+CTX.html[kk[2]]+'\n<!-- /wp:html -->'});else throw Error(x);continue;}
+    const cta=CTX&&x.match(/^\[\**([^\]*?)\**\]\((https:\/\/thesagemillennial\.com\/go\/[^)]+)\)$/);
+    if(cta){i++;out.push({k:'x',h:'<!-- wp:buttons {"className":"sm-sa-cta"} -->\n<div class="wp-block-buttons sm-sa-cta"><!-- wp:button -->\n<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="'+cta[2]+'" target="_blank" rel="noopener nofollow sponsored">'+cta[1]+'</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->'});continue;}
+    if(/^> /.test(x)){const it=[];while(i<L.length&&/^>/.test(L[i])){it.push(L[i].replace(/^> ?/,''));i++;}out.push({k:'x',h:'<!-- wp:quote -->\n<blockquote class="wp-block-quote"><!-- wp:paragraph -->\n<p>'+il(it.join(' '))+'</p>\n<!-- /wp:paragraph --></blockquote>\n<!-- /wp:quote -->'});continue;}
     if(isH(x)){const n=x.match(/^#+/)[0].length,t=x.replace(/^#+ /,'');
-      out.push({k:'h',h:'<!-- wp:heading'+(n===2?'':' {"level":'+n+'}')+' -->\n<h'+n+' class="wp-block-heading">'+il(t)+'</h'+n+'>\n<!-- /wp:heading -->'});i++;}
+      const at=[];if(n!==2)at.push('"level":'+n);const an=anc;anc='';
+      out.push({k:'h',h:'<!-- wp:heading'+(at.length?' {'+at.join()+'}':'')+' -->\n<h'+n+' class="wp-block-heading"'+(an?' id="'+an+'"':'')+'>'+il(t)+'</h'+n+'>\n<!-- /wp:heading -->'});i++;}
     else if(isL(x)||isO(x)){const o=isO(x),st=o?+x.match(/\d+/)[0]:0,test=o?isO:isL,it=[];while(i<L.length&&test(L[i])){it.push(L[i].replace(/^\s*([*-]|\d+\.) /,''));i++;}
       const li=it.map(y=>'<!-- wp:list-item -->\n<li>'+il(y)+'</li>\n<!-- /wp:list-item -->');
       out.push({k:'l',li,h:'<!-- wp:list'+(o?(st>1?' {"ordered":true,"start":'+st+'}':' {"ordered":true}'):'')+' -->\n<'+(o?'ol'+(st>1?' start="'+st+'"':''):'ul')+' class="wp-block-list">'+li.join('\n\n')+'</'+(o?'ol':'ul')+'>\n<!-- /wp:list -->'});}
@@ -113,5 +124,5 @@ function closeFaq(raw){for(;;){const n=parse(raw).all.find(n=>n.name==='smfaq');
 function run(raw,ops){const rep=[];const z=closeFaq(openFaq(raw));if(z!==raw){let i=0;while(raw[i]===z[i])i++;rep.push([-1,'faq round trip','WARN differs at '+i+': '+raw.slice(i-20,i+60)+' >> '+z.slice(i-20,i+60)]);}raw=openFaq(raw);ops.forEach((op,i)=>{if(op.all){let c=0;const a=op.all,n=norm(strip(a));for(;;){const S=stream(raw);const h=S.t.indexOf(n);if(h<0||c>9)break;const x=S.p[h],y=S.q[h+n.length-1];raw=raw.slice(0,x)+il(op.md)+raw.slice(y);c++;}rep.push([i,op.w,c?'ALL '+c:'ERR not found']);return;}
     try{const r=apply(raw,op);parse(r.raw);raw=r.raw;rep.push([i,op.w,'ok '+r.log.join('; ')+(r.gone?' -'+r.gone:'')]);}catch(e){rep.push([i,op.w,'ERR '+e.message]);}});return{raw:closeFaq(raw),rep};}
 const words=raw=>raw.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>/g,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').split(/\s+/).filter(x=>/\w/.test(x)).length;
-g.SM={openFaq,closeFaq,at,find,il,run,apply,parse,stream,norm,strip,blocks,join,il,words,text};
+g.SM={page,openFaq,closeFaq,at,find,il,run,apply,parse,stream,norm,strip,blocks,join,il,words,text};
 })(typeof window!=='undefined'?window:globalThis);
