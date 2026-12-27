@@ -1,0 +1,176 @@
+/**
+ * Skill-matched freebie sign-up boxes. Paste into Code Snippets (without the opening PHP tag),
+ * "Run on site front end". To undo everything: switch the snippet off and purge LiteSpeed.
+ *
+ * One freebie per article, from freebie-map-2026-12-26.csv. 'tool' is the free tool page that offers it after the result.
+ * One form near the top; snippet 13 turns the old e-book card at the end into a one-line reminder.
+ */
+function sm_freebies() {
+	return array(
+		'proofreading' => array(
+			'form'  => 10381492,
+			'title' => 'Proofreading test, round 2',
+			'text'  => 'A new article with 20 mistakes a spell checker can miss, plus the answers.',
+			'btn'   => 'Send me the test',
+			'tool'  => 16240,
+			'posts' => array( 11045, 10269, 15764, 9903, 10255, 12618, 9794, 12669, 12121 ),
+		),
+		'transcription' => array(
+			'form'  => 10381498,
+			'title' => 'Free Transcription Starter Kit',
+			'text'  => 'A speed check, the gear you need, 10 style rules, and a 7-day plan to see if you like the work before you pay for a course.',
+			'btn'   => 'Send me the kit',
+			'tool'  => 16242,
+			'posts' => array( 11845, 11858, 11732, 12706, 11763, 11100, 11777, 12120 ),
+		),
+		'writing' => array(
+			'form'  => 10381501,
+			'title' => 'Write your first sample in 7 days, free',
+			'text'  => 'A day-by-day plan for one strong page you can show clients, with a worked example and a pitch you can adapt.',
+			'btn'   => 'Send me the plan',
+			'tool'  => 0,
+			'posts' => array( 13808, 13081, 7959, 10524, 6712, 5240, 7526, 10319, 13719, 12077, 16298, 16300, 16302 ),
+		),
+		'va' => array(
+			'form'  => 10381504,
+			'title' => '50 services you can sell as a virtual assistant',
+			'text'  => 'A free list to pick from, plus a worksheet that works out your starting rate.',
+			'btn'   => 'Send me the list',
+			'tool'  => 16246,
+			'posts' => array( 11364, 11433, 5749, 4843, 13692, 12686, 13694, 11313, 3306, 11409, 12122 ),
+		),
+		'job' => array(
+			'form'  => 10381660,
+			'title' => 'Try an online job before you pay for a course',
+			'text'  => 'A short quiz, a free way to try each of four jobs, and seven small steps.',
+			'btn'   => 'Send me the plan',
+			'tool'  => 16244,
+			'posts' => array( 3533, 8089, 12739, 3360, 5112, 8567, 4303, 10303, 5508, 5852, 7642, 10206, 6643, 3504, 3804, 3824, 9115, 6112, 9103, 3600, 4700, 11151 ),
+		),
+		'week' => array(
+			'form'  => 10381663,
+			'title' => 'Plan your week on one page',
+			'text'  => 'Three goals, one task a day, and 10 minutes with a pen.',
+			'btn'   => 'Send me the planner',
+			'tool'  => 0,
+			'posts' => array( 3421, 3584, 3849, 5919, 7988, 3592, 3608, 9954, 6123, 5560, 6330, 7785, 7114, 5008, 5679, 5869, 4070, 5258, 5820, 5131, 4737, 4491, 9128, 8453, 3457, 4887 ),
+		),
+		'budget' => array(
+			'form'  => 10388861,
+			'title' => 'Free monthly budget template',
+			'text'  => 'Fill it in with last month’s numbers and see what’s really left.',
+			'btn'   => 'Send me the template',
+			'tool'  => 0,
+			'posts' => array( 3391, 3884, 4589, 3532, 5692, 5020, 4975, 3860, 3709, 5252, 5914, 4941, 4115, 6459, 7591, 4776, 4745, 3766, 6471, 4960, 6695, 5064, 3404, 6142, 5904, 3954, 5494, 6554, 3646, 5834, 7093, 3244, 5930, 5798, 3835, 3626, 5939, 4523, 8046, 5880, 3458, 6159, 5039, 3656, 4716, 5159, 5771, 3617, 3440, 8015, 4512, 4693, 5331, 4184, 5639 ),
+		),
+		'profit' => array(
+			'form'  => 10388868,
+			'title' => 'See what you really keep',
+			'text'  => 'Two sheets to print, one for resellers and one for home bakers.',
+			'btn'   => 'Send me the sheet',
+			'tool'  => 0,
+			'posts' => array( 8086, 6962, 7672 ),
+		),
+	);
+}
+
+function sm_freebie_box( $f, $id ) {
+	return '<div class="sm-signup sm-freebie" id="' . esc_attr( $id ) . '"><h3>' . esc_html( $f['title'] ) . '</h3><p>' . esc_html( $f['text'] ) . '</p>'
+		. '<form class="sm-form" action="https://app.kit.com/forms/' . (int) $f['form'] . '/subscriptions" method="post">'
+		. '<input type="email" name="email_address" placeholder="Your email" aria-label="Your email" autocomplete="email" required>'
+		. '<button type="submit">' . esc_html( $f['btn'] ) . '</button></form>'
+		. '<p class="sm-freebie-note">You’ll also get my emails, about two a week. Unsubscribe any time.</p></div>';
+}
+
+/** Offsets where each top-level block starts. Hub pages are built from columns, and a box must not land inside one. */
+function sm_top_starts( $html ) {
+	$depth  = 0;
+	$starts = array();
+	preg_match_all( '~<(/?)(div|section|nav|figure|details|ul|ol|table|p|h[1-6])\b[^>]*>~i', $html, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+	foreach ( $m as $t ) {
+		if ( '/' === $t[1][0] ) {
+			$depth = max( 0, $depth - 1 );
+		} else {
+			if ( 0 === $depth ) {
+				$starts[] = $t[0][1];
+			}
+			$depth++;
+		}
+	}
+	return $starts;
+}
+
+function sm_insert_before( $html, $offset, $box ) {
+	$at = null;
+	foreach ( sm_top_starts( $html ) as $s ) {
+		if ( $s > $offset ) {
+			break;
+		}
+		$at = $s;
+	}
+	return null === $at ? $html : substr( $html, 0, $at ) . $box . substr( $html, $at );
+}
+
+function sm_add_freebies( $html, $post_id ) {
+	foreach ( sm_freebies() as $f ) {
+		// Free tool page: one box after the result, above the list of other tools. The tool itself never asks for an email.
+		if ( $f['tool'] && (int) $post_id === $f['tool'] ) {
+			if ( preg_match( '~<h2\b[^>]*>\s*More free tools~i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+				$html = substr_replace( $html, sm_freebie_box( $f, 'freebie' ), $m[0][1], 0 );
+			}
+			break;
+		}
+		if ( ! $f['form'] || ! in_array( (int) $post_id, $f['posts'], true ) ) {
+			continue;
+		}
+		// The end-of-post card offers a savings e-book. Point it at the matching freebie instead.
+		$html = str_replace(
+			array( 'Free e-book: the 8 step method to save money', 'A simple guide for millennials who want to save more. Free, sent to your inbox.', 'Get the free e-book' ),
+			array( esc_html( $f['title'] ), esc_html( $f['text'] ), esc_html( $f['btn'] ) ),
+			$html
+		);
+		$html = preg_replace( '~<a\b[^>]*href="[^"]*/free-ebook/"[^>]*>(?=' . preg_quote( esc_html( $f['btn'] ), '~' ) . ')~', '<a class="wp-block-button__link wp-element-button" href="#freebie">', $html );
+		// The card around that button described the other company's checklist, so describe our list instead.
+		$html = preg_replace(
+			'~<strong>Abbey[^<]{1,8}s Virtual Assistant Checklist[^<]*</strong>(</p>\s*<ul\b[^>]*>\s*<li\b[^>]*>)[^<]*(</li>\s*<li\b[^>]*>)[^<]*(</li>\s*<li\b[^>]*>)[^<]*(</li>)~',
+			'<strong>50 services you can sell as a virtual assistant</strong>$1Pick the services that fit what you already know$2Work out your starting rate with the worksheet$3Get it free by email$4',
+			$html
+		);
+		$html = preg_replace(
+			'~<img\b[^>]*the-savvy-system-virtual-assistant-checklist[^>]*>(\s*</figure>\s*<p\b[^>]*><strong><em>)Downloaded by over 20,000 Virtual Assistants Globally~',
+			'<img decoding="async" loading="lazy" width="548" height="423" src="https://thesagemillennial.com/wp-content/uploads/2026/12/va-services-list-cover.jpg" alt="First page of the free list of 50 virtual assistant services">$1A free 4-page PDF, by email',
+			$html
+		);
+		// The "free VA checklist" button signs people up to another company's list. Send them to ours.
+		$html = preg_replace_callback(
+			'~<a\b[^>]*/go/the-savvy-system-va-checklist/[^>]*>((?:(?!</a>).)*?)GRAB FREE VA Checklist!~s',
+			function ( $m ) {
+				$tag   = substr( $m[0], 0, strpos( $m[0], '>' ) );
+				$class = preg_match( '~class="([^"]*)"~', $tag, $c ) ? trim( str_replace( 'thirstylink', '', $c[1] ) ) : '';
+				return '<a class="' . $class . '" href="#freebie">' . $m[1] . 'Get the free VA services list';
+			},
+			$html
+		);
+
+		// The box: after the verdict, just above the table of contents. No contents table: before the second heading.
+		if ( preg_match( '~<(?:nav|div)\b[^>]*wp-block-kadence-tableofcontents~', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+			$html = substr_replace( $html, sm_freebie_box( $f, 'freebie' ), $m[0][1], 0 );
+		} elseif ( preg_match_all( '~<h2\b~', $html, $m, PREG_OFFSET_CAPTURE ) && isset( $m[0][1] ) ) {
+			$html = sm_insert_before( $html, $m[0][1][1], sm_freebie_box( $f, 'freebie' ) );
+		}
+		break;
+	}
+	return $html;
+}
+
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'the_content', function ( $html ) {
+		if ( is_admin() || is_feed() || ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
+			return $html;
+		}
+		return sm_add_freebies( $html, get_the_ID() );
+	}, 99 );
+	add_action( 'wp_head', function () {
+		echo '<style>.sm-freebie{scroll-margin-top:100px}body .entry-content .sm-freebie{max-width:1140px;margin-left:auto;margin-right:auto}body .entry-content .sm-freebie h3{margin-top:0}body .entry-content .sm-freebie .sm-form{flex-wrap:wrap;margin:0}.sm-freebie .sm-form input[type=email]{flex:1 1 240px;width:auto}body .entry-content .sm-freebie .sm-freebie-note{font-size:14px;margin:12px 0 0}</style>';
+	} );
+}
