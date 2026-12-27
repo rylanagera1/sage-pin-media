@@ -1,3 +1,4 @@
+/**
  * New promo boxes. Swaps the old course, tool, e-book and freebie boxes for the new design as a page is shown.
  * Articles, patterns and the freebie snippet are not edited. To undo everything: switch this snippet off and purge LiteSpeed.
  * The first box for a product on a page is the big one; later ones become the slim strip (the second sign-up form is a strip with its own form).
