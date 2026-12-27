@@ -35,9 +35,9 @@ function blocks(md){const out=[];const L=md.trim().split('\n');let i=0;
     if(!x.trim()){i++;continue;}
     if(isH(x)){const n=x.match(/^#+/)[0].length,t=x.replace(/^#+ /,'');
       out.push({k:'h',h:'<!-- wp:heading'+(n===2?'':' {"level":'+n+'}')+' -->\n<h'+n+' class="wp-block-heading">'+il(t)+'</h'+n+'>\n<!-- /wp:heading -->'});i++;}
-    else if(isL(x)||isO(x)){const o=isO(x),test=o?isO:isL,it=[];while(i<L.length&&test(L[i])){it.push(L[i].replace(/^\s*([*-]|\d+\.) /,''));i++;}
+    else if(isL(x)||isO(x)){const o=isO(x),st=o?+x.match(/\d+/)[0]:0,test=o?isO:isL,it=[];while(i<L.length&&test(L[i])){it.push(L[i].replace(/^\s*([*-]|\d+\.) /,''));i++;}
       const li=it.map(y=>'<!-- wp:list-item -->\n<li>'+il(y)+'</li>\n<!-- /wp:list-item -->');
-      out.push({k:'l',li,h:'<!-- wp:list'+(o?' {"ordered":true}':'')+' -->\n<'+(o?'ol':'ul')+' class="wp-block-list">'+li.join('\n\n')+'</'+(o?'ol':'ul')+'>\n<!-- /wp:list -->'});}
+      out.push({k:'l',li,h:'<!-- wp:list'+(o?(st>1?' {"ordered":true,"start":'+st+'}':' {"ordered":true}'):'')+' -->\n<'+(o?'ol'+(st>1?' start="'+st+'"':''):'ul')+' class="wp-block-list">'+li.join('\n\n')+'</'+(o?'ol':'ul')+'>\n<!-- /wp:list -->'});}
     else if(isT(x)){const r=[];while(i<L.length&&isT(L[i])){r.push(L[i].trim().replace(/^\|\s?|\s?\|$/g,'').split(/\s*\|\s*/).map(c=>c.trim()));i++;}
       const b=r.slice(2);b.forEach(y=>{if(y.length!==r[0].length)throw Error('table row '+y.join('|'));});
       out.push({k:'t',h:'<!-- wp:table {"hasFixedLayout":false} -->\n<figure class="wp-block-table"><table><thead><tr>'+r[0].map(c=>'<th>'+il(c)+'</th>').join('')+'</tr></thead><tbody>'+b.map(y=>'<tr>'+y.map(c=>'<td>'+il(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></figure>\n<!-- /wp:table -->'});}
@@ -58,16 +58,17 @@ function balanced(h){const st=[];const re=/<(\/)?([a-z0-9]+)[^>]*?(\/)?>/gi;let 
 function apply(raw,op){
   const S=stream(raw),T=parse(raw),log=[];const nb=blocks(op.md);
   const get=(a,f)=>{const r=find(raw,S,T,a,f);if(!r.hits.length)throw Error('NOT FOUND: '+a.slice(0,90));if(r.hits.length>1)log.push(r.hits.length+' hits: '+a.slice(0,50));if(!r.exactHead)log.push('not a heading: '+a.slice(0,50));return[r.hits[0],r.hits[0]+r.len];};
+  if(op.faqEnd){const f=T.all.find(n=>n.name==='smfaq');if(!f)throw Error('no faq');return{raw:raw.slice(0,f.ie)+'\n\n'+join(nb)+'\n'+raw.slice(f.ie),log:['faq end']};}
   if(op.before||op.after){const [s,e]=get(op.before||op.after);let n=at(T,S.p[op.before?s:e-1]);
     // climb out of lists, details of a box and so on
-    while(n.parent&&n.parent.name!=='root'&&!/column$|group$|pane$|accordion|^details$/.test(n.parent.name))n=n.parent;
+    while(n.parent&&n.parent.name!=='root'&&!/column$|group$|pane$|accordion|^details$|^smfaq$/.test(n.parent.name))n=n.parent;
     if(op.before&&text(raw,n.start,S.p[s]))log.push('text before anchor inside block');
     if(n.name==='root')throw Error('anchor sits outside blocks');
     log.push('in '+path(n).slice(1).map(x=>x.name).join('>'));
     const out=op.before?raw.slice(0,n.start)+join(nb)+'\n\n'+raw.slice(n.start):raw.slice(0,n.end)+'\n\n'+join(nb)+raw.slice(n.end);
     return{raw:out,log};}
   let s,e;
-  if(op.old){[s,e]=get(op.old,op.near?get(op.near)[1]:0);}else{s=get(op.from)[0];if(op.to){e=get(op.to,s)[1];}else{e=get(op.until,s+1)[0];}}
+  if(op.old){[s,e]=get(op.old,op.near?get(op.near)[1]:0);}else{s=get(op.from)[0];if(op.to){e=get(op.to,s)[1];}else if(op.untilNode){const u=T.all.find(n=>n.name===op.untilNode&&n.start>S.p[s]);if(!u)throw Error('no node '+op.untilNode);e=S.p.findIndex(p=>p>=u.start);}else{e=get(op.until,s+1)[0];}}
   const A=at(T,S.p[s]),B=at(T,S.p[e-1]);
   const pre=text(raw,A.is,S.p[s]),post=text(raw,S.q[e-1],B.ie);
   const gone=S.t.slice(s,e).length;
@@ -100,8 +101,17 @@ function apply(raw,op){
     return{raw:raw.slice(0,A.start)+first+join(parts)+last+raw.slice(B.end),log,gone};}
   throw Error('cannot do: '+A.name+'('+pre.length+') to '+B.name+'('+post.length+')');
 }
-function run(raw,ops){const rep=[];ops.forEach((op,i)=>{if(op.all){let c=0;const a=op.all,n=norm(strip(a));for(;;){const S=stream(raw);const h=S.t.indexOf(n);if(h<0||c>9)break;const x=S.p[h],y=S.q[h+n.length-1];raw=raw.slice(0,x)+il(op.md)+raw.slice(y);c++;}rep.push([i,op.w,c?'ALL '+c:'ERR not found']);return;}
-    try{const r=apply(raw,op);parse(r.raw);raw=r.raw;rep.push([i,op.w,'ok '+r.log.join('; ')+(r.gone?' -'+r.gone:'')]);}catch(e){rep.push([i,op.w,'ERR '+e.message]);}});return{raw,rep};}
+// FAQ block: open it into headings and paragraphs, edit, close it again so its hidden data and its text match
+const wpj=o=>JSON.stringify(o).replace(/--/g,'\\u002d\\u002d').replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\\"/g,'\\u0022');
+function openFaq(raw){const f=parse(raw).all.filter(n=>n.name==='rank-math/faq-block');for(const n of f.reverse()){const a=JSON.parse(raw.slice(n.start,n.is).match(/faq-block\s+(\{[\s\S]*\})\s+-->/)[1]);const w=raw.slice(n.is,n.ie).match(/^\s*<div[^>]*>/)[0];const {questions,...rest}=a;
+  raw=raw.slice(0,n.start)+'<!-- wp:smfaq '+wpj({rest,w})+' -->\n'+questions.map(q=>'<!-- wp:heading '+wpj({q})+' -->\n<h3>'+q.title+'</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>'+q.content+'</p>\n<!-- /wp:paragraph -->').join('\n\n')+'\n<!-- /wp:smfaq -->'+raw.slice(n.end);}return raw;}
+function closeFaq(raw){for(;;){const n=parse(raw).all.find(n=>n.name==='smfaq');if(!n)return raw;const a=JSON.parse(raw.slice(n.start,n.is).match(/smfaq\s+(\{[\s\S]*\})\s+-->/)[1]);const Q=[];
+  for(const k of n.kids){const inner=raw.slice(k.is,k.ie).trim();if(k.name==='heading'){const m=raw.slice(k.start,k.is).match(/heading\s+(\{[\s\S]*\})\s+-->/);const q=m&&JSON.parse(m[1]).q;const t=inner.replace(/^<h\d[^>]*>|<\/h\d>$/g,'');Q.push(Object.assign({},q||{id:'faq-question-'+(17983560000000+Math.floor(Math.random()*1e7)),visible:true},{title:t,c:[]}));}
+    else if(k.name==='paragraph'){Q[Q.length-1].c.push(inner.replace(/^<p[^>]*>|<\/p>$/g,''));}else throw Error('faq holds '+k.name);}
+  const qs=Q.map(({c,...q})=>({id:q.id,title:q.title,content:c.join('<br><br>'),visible:q.visible,...Object.fromEntries(Object.entries(q).filter(([k])=>!['id','title','content','visible'].includes(k)))}));
+  raw=raw.slice(0,n.start)+'<!-- wp:rank-math/faq-block '+wpj({questions:qs,...a.rest})+' -->\n'+a.w.trim()+qs.filter(q=>q.visible!==false).map(q=>'<div class="rank-math-faq-item"><h3 class="rank-math-question">'+q.title+'</h3><div class="rank-math-answer">'+q.content+'</div></div>').join('')+'</div>\n<!-- /wp:rank-math/faq-block -->'+raw.slice(n.end);}}
+function run(raw,ops){const rep=[];const z=closeFaq(openFaq(raw));if(z!==raw){let i=0;while(raw[i]===z[i])i++;rep.push([-1,'faq round trip','WARN differs at '+i+': '+raw.slice(i-20,i+60)+' >> '+z.slice(i-20,i+60)]);}raw=openFaq(raw);ops.forEach((op,i)=>{if(op.all){let c=0;const a=op.all,n=norm(strip(a));for(;;){const S=stream(raw);const h=S.t.indexOf(n);if(h<0||c>9)break;const x=S.p[h],y=S.q[h+n.length-1];raw=raw.slice(0,x)+il(op.md)+raw.slice(y);c++;}rep.push([i,op.w,c?'ALL '+c:'ERR not found']);return;}
+    try{const r=apply(raw,op);parse(r.raw);raw=r.raw;rep.push([i,op.w,'ok '+r.log.join('; ')+(r.gone?' -'+r.gone:'')]);}catch(e){rep.push([i,op.w,'ERR '+e.message]);}});return{raw:closeFaq(raw),rep};}
 const words=raw=>raw.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>/g,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').split(/\s+/).filter(x=>/\w/.test(x)).length;
-g.SM={run,apply,parse,stream,norm,strip,blocks,join,il,words,text};
+g.SM={openFaq,closeFaq,at,find,il,run,apply,parse,stream,norm,strip,blocks,join,il,words,text};
 })(typeof window!=='undefined'?window:globalThis);
